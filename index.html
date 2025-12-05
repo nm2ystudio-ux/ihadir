@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <title>iHADIR Single v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-soft: #e0ecff;
+      --text: #111827;
+      --muted: #6b7280;
+      --danger: #b91c1c;
+      --success: #16a34a;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 12px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+    header small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    main {
+      padding: 12px 16px 80px;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 14px;
+      border-radius: 999px 999px 0 0;
+      border: 1px solid transparent;
+      border-bottom: none;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: var(--card);
+      border-color: var(--border);
+      border-bottom-color: var(--card);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 8px rgba(15,23,42,0.03);
+    }
+    .card h2 {
+      font-size: 15px;
+      margin: 0 0 8px 0;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .row > * {
+      flex: 1;
+      min-width: 160px;
+    }
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+    input[type="date"],
+    select,
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    textarea {
+      resize: vertical;
+    }
+    button {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button[disabled] {
+      opacity: 0.6;
+      cursor: default;
+    }
+    button.secondary {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      gap: 4px;
+    }
+    .badge.success {
+      background: #dcfce7;
+      color: var(--success);
+    }
+    .badge.danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+    .students-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .students-table th,
+    .students-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 4px 6px;
+      text-align: left;
+    }
+    .students-table th {
+      background: #f9fafb;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .students-table tr:nth-child(even) td {
+      background: #f9fafb;
+    }
+    .status-select {
+      font-size: 12px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #111827;
+      color: #f9fafb;
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+    }
+    .toast.show {
+      display: inline-flex;
+    }
+    .alert-box {
+      margin-top: 6px;
+      font-size: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .alerts-list {
+      font-size: 12px;
+      list-style: none;
+      padding-left: 16px;
+      margin: 4px 0 0 0;
+    }
+    .summary-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .summary-card {
+      flex: 1;
+      min-width: 120px;
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .summary-card strong {
+      display: block;
+      font-size: 18px;
+      margin-top: 2px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #e5e7eb;
+      color: #374151;
+      margin-right: 4px;
+    }
+    .pill.critical {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .pill.excellent {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .footer-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>iHADIR Single <small>v1.0</small></h1>
+  <small>Rekod kehadiran harian & intervensi (guru kelas)</small>
+</header>
+
+<main>
+  <div class="tabs">
+    <div class="tab active" data-tab="rekod">Rekod Kehadiran</div>
+    <div class="tab" data-tab="analitik">Ringkasan & Intervensi</div>
+  </div>
+
+  <!-- TAB: REKOD -->
+  <section id="tab-rekod">
+    <div class="card">
+      <h2>Maklumat Hari Ini</h2>
+      <div class="row">
+        <div>
+          <label for="attDate">Tarikh</label>
+          <input type="date" id="attDate">
+        </div>
+        <div>
+          <label for="classSelect">Kelas</label>
+          <select id="classSelect"></select>
+        </div>
+        <div>
+          <label for="teacherEmail">Emel Guru (untuk notifikasi)</label>
+          <input type="text" id="teacherEmail" placeholder="cth: cikgu@sekolah.edu.my">
+        </div>
+      </div>
+      <div style="margin-top:8px; display:flex; gap:8px; align-items:center;">
+        <button id="btnLoadStudents">Muat Naik Senarai Murid</button>
+        <span id="classInfo" class="badge" style="display:none;"></span>
+      </div>
+    </div>
+
+    <div class="card" id="studentsCard" style="display:none;">
+      <h2>Senarai Murid & Status Kehadiran</h2>
+      <div style="font-size:12px; color:var(--muted);">
+        Tip: Default status <strong>Hadir</strong>. Tukar kepada <strong>Tidak Hadir/Cuti/Lewat</strong> jika perlu.
+      </div>
+      <div id="studentsTableWrapper" style="max-height:420px; overflow:auto; margin-top:6px;"></div>
+
+      <div id="alertsWrapper" style="margin-top:8px; display:none;"></div>
+
+      <div style="margin-top:10px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="secondary" id="btnMarkAllHadir">Tandakan Semua Hadir</button>
+        <button id="btnSave">Simpan & Sahkan Kehadiran</button>
+      </div>
+      <div class="footer-note">
+        Setelah klik <strong>Simpan & Sahkan</strong>, rekod akan disimpan ke Google Sheet dan disahkan sebagai kehadiran rasmi hari tersebut.
+      </div>
+    </div>
+
+    <div class="card" id="summaryDailyCard" style="display:none;">
+      <h2>Ringkasan Kehadiran — Harian</h2>
+      <div id="summaryDailyRange" style="font-size:12px; color:var(--muted);"></div>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span>Peratus Hadir</span>
+          <strong id="sumDailyPeratus">0%</strong>
+        </div>
+        <div class="summary-card">
+          <span>Jumlah Rekod</span>
+          <strong id="sumDailyTotal">0</strong>
+        </div>
+        <div class="summary-card">
+          <span>Murid Hadir</span>
+          <strong id="sumDailyHadir">0</strong>
+        </div>
+        <div class="summary-card">
+          <span>Murid Tidak Hadir</span>
+          <strong id="sumDailyTidakHadir">0</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: ANALITIK -->
+  <section id="tab-analitik" style="display:none;">
+    <div class="card">
+      <h2>Ringkasan Kehadiran</h2>
+      <div class="row">
+        <div>
+          <label for="summaryViewType">Jenis Ringkasan</label>
+          <select id="summaryViewType">
+            <option value="daily">Harian</option>
+            <option value="weekly">Mingguan</option>
+            <option value="monthly">Bulanan</option>
+            <option value="yearly">Tahunan</option>
+          </select>
+        </div>
+        <div>
+          <label for="summaryDate">Tarikh Rujukan</label>
+          <input type="date" id="summaryDate">
+        </div>
+        <div>
+          <label for="summaryClass">Kelas</label>
+          <select id="summaryClass">
+            <option value="SEMUA">Semua Kelas</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <button id="btnLoadSummary" class="secondary">Jana Ringkasan</button>
+      </div>
+      <div id="summaryGeneralWrapper" style="margin-top:8px; display:none;">
+        <div id="summaryGeneralRange" style="font-size:12px; color:var(--muted);"></div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <span>Peratus Hadir</span>
+            <strong id="sumGenPeratus">0%</strong>
+          </div>
+          <div class="summary-card">
+            <span>Jumlah Rekod</span>
+            <strong id="sumGenTotal">0</strong>
+          </div>
+          <div class="summary-card">
+            <span>Hadir</span>
+            <strong id="sumGenHadir">0</strong>
+          </div>
+          <div class="summary-card">
+            <span>Tidak Hadir</span>
+            <strong id="sumGenTidakHadir">0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Senarai Murid Kritikal & Cemerlang (Untuk Intervensi)</h2>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">
+        <span class="pill critical">Kritikal</span> = tidak hadir ≥10 kali / kerap berturut-turut.
+        <span class="pill excellent">Cemerlang</span> = kehadiran ≥98% (20 hari rekod ke atas).
+      </div>
+      <button id="btnLoadIntervention" class="secondary" style="margin-bottom:6px;">Muat Senarai Intervensi</button>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <div style="flex:1; min-width:220px;">
+          <h3 style="font-size:13px; margin:6px 0;">Murid Kritikal</h3>
+          <table class="students-table" id="tblCritical">
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>TH</th>
+                <th>Consec</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div style="flex:1; min-width:220px;">
+          <h3 style="font-size:13px; margin:6px 0;">Murid Cemerlang Kehadiran</h3>
+          <table class="students-table" id="tblExcellent">
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>Hadir</th>
+                <th>%</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="footer-note">
+        Untuk tindakan susulan, boleh rujuk juga sheet <strong>GUARDIAN_ALERTS</strong> di Google Sheet bagi cadangan mesej kepada penjaga.
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  let classList = [];
+  let studentList = [];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initTabs();
+    initDateDefaults();
+    loadClasses();
+    hookEvents();
+  });
+
+  function initTabs() {
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        const target = tab.getAttribute('data-tab');
+        document.getElementById('tab-rekod').style.display = (target === 'rekod') ? 'block' : 'none';
+        document.getElementById('tab-analitik').style.display = (target === 'analitik') ? 'block' : 'none';
+      });
+    });
+  }
+
+  function initDateDefaults() {
+    const today = new Date();
+    const iso = today.toISOString().slice(0,10);
+    document.getElementById('attDate').value = iso;
+    document.getElementById('summaryDate').value = iso;
+  }
+
+  function loadClasses() {
+    google.script.run.withSuccessHandler(res => {
+      classList = res || [];
+      const sel = document.getElementById('classSelect');
+      sel.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+      const selSum = document.getElementById('summaryClass');
+      selSum.innerHTML = '<option value="SEMUA">Semua Kelas</option>';
+
+      classList.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.kelas;
+        opt.textContent = c.kelas;
+        sel.appendChild(opt);
+
+        const opt2 = document.createElement('option');
+        opt2.value = c.kelas;
+        opt2.textContent = c.kelas;
+        selSum.appendChild(opt2);
+      });
+    }).getClasses();
+  }
+
+  function hookEvents() {
+    document.getElementById('btnLoadStudents').addEventListener('click', onLoadStudents);
+    document.getElementById('btnSave').addEventListener('click', onSaveAttendance);
+    document.getElementById('btnMarkAllHadir').addEventListener('click', markAllHadir);
+    document.getElementById('btnLoadSummary').addEventListener('click', onLoadSummary);
+    document.getElementById('btnLoadIntervention').addEventListener('click', onLoadIntervention);
+  }
+
+  function onLoadStudents() {
+    const kelas = document.getElementById('classSelect').value;
+    if (!kelas) {
+      showToast('Sila pilih kelas terlebih dahulu.');
+      return;
+    }
+    document.getElementById('studentsCard').style.display = 'block';
+    document.getElementById('alertsWrapper').style.display = 'none';
+    document.getElementById('alertsWrapper').innerHTML = '';
+    document.getElementById('studentsTableWrapper').innerHTML = 'Memuatkan senarai murid...';
+
+    const classInfo = classList.find(c => c.kelas === kelas);
+    if (classInfo) {
+      const badge = document.getElementById('classInfo');
+      badge.textContent = classInfo.kelas + ' - ' + (classInfo.guru || '');
+      badge.style.display = 'inline-flex';
+      if (!document.getElementById('teacherEmail').value && classInfo.emel) {
+        document.getElementById('teacherEmail').value = classInfo.emel;
+      }
+    }
+
+    google.script.run.withSuccessHandler(res => {
+      studentList = res || [];
+      renderStudentsTable();
+    }).getStudentsForClass(kelas);
+  }
+
+  function renderStudentsTable() {
+    if (!studentList.length) {
+      document.getElementById('studentsTableWrapper').innerHTML = '<div style="font-size:12px; color:var(--muted);">Tiada murid ditemui untuk kelas ini.</div>';
+      return;
+    }
+
+    let html = '<table class="students-table"><thead><tr>' +
+      '<th style="width:40px;">Bil</th>' +
+      '<th>Nama</th>' +
+      '<th style="width:120px;">Status</th>' +
+      '<th>Sebab (jika tidak hadir)</th>' +
+      '</tr></thead><tbody>';
+
+    studentList.forEach((s, idx) => {
+      html += '<tr data-id="' + s.id + '">' +
+        '<td>' + (idx+1) + '</td>' +
+        '<td>' + s.nama + '<br><span style="font-size:11px; color:var(--muted);">' +
+        s.id + '</span></td>' +
+        '<td><select class="status-select">' +
+        '<option value="Hadir" selected>Hadir</option>' +
+        '<option value="Tidak Hadir">Tidak Hadir</option>' +
+        '<option value="Cuti">Cuti</option>' +
+        '<option value="Lewat">Lewat</option>' +
+        '</select></td>' +
+        '<td><input type="text" placeholder="cth: Demam / Tanpa alasan" style="font-size:12px; width:100%;"></td>' +
+        '</tr>';
+    });
+
+    html += '</tbody></table>';
+    document.getElementById('studentsTableWrapper').innerHTML = html;
+  }
+
+  function markAllHadir() {
+    const selects = document.querySelectorAll('#studentsTableWrapper .status-select');
+    selects.forEach(sel => {
+      sel.value = 'Hadir';
+    });
+    showToast('Semua murid ditandakan Hadir.');
+  }
+
+  function onSaveAttendance() {
+    const date = document.getElementById('attDate').value;
+    const kelas = document.getElementById('classSelect').value;
+    const email = document.getElementById('teacherEmail').value.trim();
+
+    if (!date || !kelas) {
+      showToast('Sila pastikan tarikh dan kelas telah dipilih.');
+      return;
+    }
+
+    const rows = document.querySelectorAll('#studentsTableWrapper tbody tr');
+    if (!rows.length) {
+      showToast('Tiada senarai murid untuk disimpan.');
+      return;
+    }
+
+    const records = [];
+    rows.forEach(row => {
+      const id = row.getAttribute('data-id');
+      const nama = row.cells[1].innerText.split('\n')[0].trim();
+      const status = row.querySelector('.status-select').value;
+      const reason = row.cells[3].querySelector('input').value.trim();
+      records.push({
+        studentId: id,
+        name: nama,
+        status: status,
+        reason: reason
+      });
+    });
+
+    const payload = {
+      date: date,
+      className: kelas,
+      teacherEmail: email,
+      records: records
+    };
+
+    setSaving(true);
+    google.script.run.withSuccessHandler(res => {
+      setSaving(false);
+      if (res && res.ok) {
+        showToast(res.message || 'Kehadiran disimpan.');
+        if (res.summary) {
+          updateDailySummary(res.summary);
+        }
+        if (res.alerts && res.alerts.length) {
+          showAlerts(res.alerts);
+        } else {
+          document.getElementById('alertsWrapper').style.display = 'none';
+          document.getElementById('alertsWrapper').innerHTML = '';
+        }
+        document.getElementById('summaryDailyCard').style.display = 'block';
+      } else {
+        showToast('Ralat semasa menyimpan rekod.');
+      }
+    }).withFailureHandler(err => {
+      setSaving(false);
+      console.error(err);
+      showToast('Ralat Apps Script: ' + err.message);
+    }).saveAttendance(payload);
+  }
+
+  function setSaving(isSaving) {
+    document.getElementById('btnSave').disabled = isSaving;
+    document.getElementById('btnLoadStudents').disabled = isSaving;
+  }
+
+  function showAlerts(alerts) {
+    const wrap = document.getElementById('alertsWrapper');
+    let html = '<div class="alert-box">' +
+      '<strong>Amaran Kehadiran Murid</strong><br>' +
+      '<span style="font-size:11px;">Sistem mengesan beberapa murid yang mencapai tahap amaran. Sila rujuk cadangan mesej dan hubungi penjaga jika perlu.</span>' +
+      '<ul class="alerts-list">';
+    alerts.forEach(a => {
+      html += '<li><strong>' + a.nama + ' (' + a.kelas + ')</strong> [' + a.alertType + ']<br>' +
+        (a.telPenjaga ? 'Tel Penjaga: ' + a.telPenjaga + '<br>' : '') +
+        '<em style="color:#4b5563;">' + a.message + '</em></li>';
+    });
+    html += '</ul></div>';
+    wrap.innerHTML = html;
+    wrap.style.display = 'block';
+  }
+
+  function updateDailySummary(s) {
+    const from = new Date(s.from);
+    const info = from.toLocaleDateString('ms-MY', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    document.getElementById('summaryDailyRange').textContent =
+      'Kelas: ' + s.className + ' | Tarikh: ' + info;
+    document.getElementById('sumDailyPeratus').textContent = (s.peratusHadir || 0) + '%';
+    document.getElementById('sumDailyTotal').textContent = s.total || 0;
+    document.getElementById('sumDailyHadir').textContent = s.hadir || 0;
+    document.getElementById('sumDailyTidakHadir').textContent = s.tidakHadir || 0;
+  }
+
+  function onLoadSummary() {
+    const viewType = document.getElementById('summaryViewType').value;
+    const date = document.getElementById('summaryDate').value;
+    const kelas = document.getElementById('summaryClass').value;
+
+    if (!date) {
+      showToast('Sila pilih tarikh rujukan untuk ringkasan.');
+      return;
+    }
+
+    google.script.run.withSuccessHandler(s => {
+      if (!s) return;
+      const from = new Date(s.from);
+      const to = new Date(s.to);
+      const rangeText =
+        'Julat: ' + from.toLocaleDateString('ms-MY') +
+        ' hingga ' + to.toLocaleDateString('ms-MY') +
+        ' | Kelas: ' + (s.className || 'SEMUA');
+
+      document.getElementById('summaryGeneralRange').textContent = rangeText;
+      document.getElementById('sumGenPeratus').textContent = (s.peratusHadir || 0) + '%';
+      document.getElementById('sumGenTotal').textContent = s.total || 0;
+      document.getElementById('sumGenHadir').textContent = s.hadir || 0;
+      document.getElementById('sumGenTidakHadir').textContent = s.tidakHadir || 0;
+      document.getElementById('summaryGeneralWrapper').style.display = 'block';
+      showToast('Ringkasan ' + viewType + ' dikemas kini.');
+    }).getSummary(viewType, date, kelas);
+  }
+
+  function onLoadIntervention() {
+    google.script.run.withSuccessHandler(res => {
+      const critical = res.critical || [];
+      const excellent = res.excellent || [];
+      const tbodyC = document.querySelector('#tblCritical tbody');
+      const tbodyE = document.querySelector('#tblExcellent tbody');
+      tbodyC.innerHTML = '';
+      tbodyE.innerHTML = '';
+
+      if (!critical.length) {
+        tbodyC.innerHTML = '<tr><td colspan="4" style="font-size:12px; color:var(--muted);">Tiada murid kritikal buat masa ini.</td></tr>';
+      } else {
+        critical.forEach(c => {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + c.nama + '</td>' +
+            '<td>' + c.kelas + '</td>' +
+            '<td>' + (c.tidakHadir || 0) + '</td>' +
+            '<td>' + (c.consecutive || 0) + '</td>';
+          tbodyC.appendChild(tr);
+        });
+      }
+
+      if (!excellent.length) {
+        tbodyE.innerHTML = '<tr><td colspan="4" style="font-size:12px; color:var(--muted);">Tiada murid cemerlang kehadiran (mengikut threshold).</td></tr>';
+      } else {
+        excellent.forEach(e => {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + e.nama + '</td>' +
+            '<td>' + e.kelas + '</td>' +
+            '<td>' + (e.hadir || 0) + '</td>' +
+            '<td>' + (e.peratusHadir || 0) + '%</td>';
+          tbodyE.appendChild(tr);
+        });
+      }
+
+      showToast('Senarai intervensi dikemas kini.');
+    }).getCriticalAndExcellentStudents();
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => {
+      el.classList.remove('show');
+    }, 3000);
+  }
+</script>
+</body>
+</html>
